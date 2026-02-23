@@ -157,8 +157,8 @@ if __name__ == "__main__":
         # 打包后的应用 - 禁用重载器
         uvicorn.run(
             app=app,
-            host="0.0.0.0",
-            port=8000,
+            host=app_config.HOST,
+            port=app_config.PORT,
             reload=False,  # 禁用重载器
             log_level="info",
         )
@@ -166,8 +166,8 @@ if __name__ == "__main__":
         # 开发环境 - 根据配置决定是否启用重载器
         uvicorn.run(
             "tradingapi.main:app",
-            host="0.0.0.0",
-            port=8000,
+            host=app_config.HOST,
+            port=app_config.PORT,
             reload=app_config.DEBUG,
             log_level="debug" if app_config.DEBUG else "info",
         )

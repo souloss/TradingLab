@@ -24,6 +24,10 @@ class AppConfig(BaseSettings):
     # API_VERSION: str = Field("v1")
     ALLOWED_ORIGINS: List[str] = ["*"]
 
+    # 服务监听配置
+    HOST: str = Field("0.0.0.0")
+    PORT: int = Field(8000)
+
     # 文件路径配置
     LOG_DIR: str = Field("logs")
     CONFIG_FILE: Optional[str] = Field("config.yaml")
