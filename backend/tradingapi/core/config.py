@@ -22,7 +22,12 @@ class AppConfig(BaseSettings):
     # API配置
     # API_PREFIX: str = Field("/api")
     # API_VERSION: str = Field("v1")
-    ALLOWED_ORIGINS: List[str] = ["*"]
+    ALLOWED_ORIGINS: List[str] = [
+        "http://localhost:5000",
+        "http://127.0.0.1:5000",
+        "http://localhost:5173",
+        "http://127.0.0.1:5173",
+    ]
 
     # 服务监听配置
     HOST: str = Field("0.0.0.0")

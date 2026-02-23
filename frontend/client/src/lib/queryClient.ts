@@ -11,7 +11,7 @@ const logger = {
   }
 };
 
-const API_BASE_URL = import.meta.env.VITE_API_BASE_URL || '';
+const API_BASE_URL = (import.meta.env.VITE_API_BASE_URL ?? "").trim() || "http://localhost:8000";
 
 async function throwIfResNotOk(res: Response) {
   if (!res.ok) {

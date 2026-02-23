@@ -1,4 +1,5 @@
 import pandas as pd
+from sqlalchemy import func, select
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from tradingapi.models.stock_industry import StockIndustry
@@ -10,6 +11,48 @@ class StockIndustryRepository(BaseRepository[StockIndustry]):
 
     def __init__(self, session: AsyncSession):
         super().__init__(session=session, model_type=self.model_type)
+
+    async def list_paged(
+        self,
+        *,
+        page: int = 1,
+        page_size: int = 20,
+        keyword: str | None = None,
+    ):
+        offset = (page - 1) * page_size
+
+        objs = await super().list(
+            offset=offset,
+            limit=page_size,
+            order_by="name",
+            desc=False,
+            keyword=keyword,
+            keyword_fields=[
+                StockIndustry.industry_code,
+                StockIndustry.name,
+            ],
+        )
+
+        stmt = select(func.count()).select_from(StockIndustry)
+        if keyword:
+            stmt = stmt.where(
+                StockIndustry.industry_code.ilike(f"%{keyword}%")
+                | StockIndustry.name.ilike(f"%{keyword}%")
+            )
+        result = await self.session.execute(stmt)
+        total = result.scalar_one()
+
+        from tradingapi.schemas.response import PaginatedResponse
+        from tradingapi.schemas.stocks import StockIndustrySchema
+
+        items = [StockIndustrySchema.model_validate(o) for o in objs]
+        return PaginatedResponse[StockIndustrySchema](
+            items=items,
+            total=total,
+            page=page,
+            page_size=page_size,
+            total_pages=(total + page_size - 1) // page_size,
+        )
 
 
 def industry_to_dataframe(industry_list):

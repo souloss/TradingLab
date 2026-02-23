@@ -132,3 +132,68 @@ export interface APIResponse<T>{
   message: string;
   data: T|null;
 }
+
+export interface PaginatedResult<T> {
+  items: T[];
+  total: number;
+  page: number;
+  page_size: number;
+  total_pages: number;
+}
+
+export interface SyncSummaryItem {
+  total: number;
+  lastUpdate?: string | null;
+}
+
+export interface SyncSummary {
+  stocks: SyncSummaryItem;
+  daily: SyncSummaryItem;
+  industries: SyncSummaryItem;
+}
+
+export interface StockBasicInfoItem {
+  symbol: string;
+  name: string;
+  exchange: string;
+  section: string;
+  stockType?: string | null;
+  listingDate?: string | null;
+  industry?: string | null;
+  totalShares?: number | null;
+  floatShares?: number | null;
+  totalMarketValue?: number | null;
+  floatMarketValue?: number | null;
+  lastUpdate?: string | null;
+}
+
+export interface StockDailyDataItem {
+  id?: number | null;
+  symbol: string;
+  tradeDate: string;
+  openPrice?: number | null;
+  closePrice?: number | null;
+  highPrice?: number | null;
+  lowPrice?: number | null;
+  volume?: number | null;
+  turnover?: number | null;
+  amplitude?: number | null;
+  changeRate?: number | null;
+  changeAmount?: number | null;
+  turnoverRate?: number | null;
+  lastUpdate?: string | null;
+}
+
+export interface StockIndustryItem {
+  id?: number | null;
+  industryCode: string;
+  name: string;
+  level: number;
+  parentCode?: string | null;
+  componentCount?: number | null;
+  peRatio?: number | null;
+  peRatioTtm?: number | null;
+  pbRatio?: number | null;
+  dividendYield?: number | null;
+  lastUpdate?: string | null;
+}

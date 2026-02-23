@@ -2,7 +2,7 @@ from datetime import date
 from typing import List, Optional, Sequence
 
 import pandas as pd
-from sqlalchemy import select
+from sqlalchemy import func, select
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from tradingapi.fetcher.interface import OHLCVExtendedSchema
@@ -37,6 +37,54 @@ class StockDailyRepository(BaseRepository[StockDailyData]):
         datas = dataframe_to_daily_data(df)
         return await self.bulk_upsert(
             datas, conflict_columns=[StockDailyData.symbol, StockDailyData.trade_date]
+        )
+
+    async def list_paged(
+        self,
+        *,
+        page: int = 1,
+        page_size: int = 20,
+        keyword: Optional[str] = None,
+        start_date: Optional[date] = None,
+        end_date: Optional[date] = None,
+    ):
+        offset = (page - 1) * page_size
+
+        stmt = select(self.model_type)
+        if keyword:
+            stmt = stmt.where(self.model_type.symbol.ilike(f"%{keyword}%"))
+        if start_date:
+            stmt = stmt.where(self.model_type.trade_date >= start_date)
+        if end_date:
+            stmt = stmt.where(self.model_type.trade_date <= end_date)
+
+        stmt = stmt.order_by(self.model_type.trade_date.desc(), self.model_type.symbol.asc())
+        stmt = stmt.offset(offset).limit(page_size)
+
+        result = await self.session.execute(stmt)
+        objs = result.scalars().all()
+
+        count_stmt = select(func.count()).select_from(self.model_type)
+        if keyword:
+            count_stmt = count_stmt.where(self.model_type.symbol.ilike(f"%{keyword}%"))
+        if start_date:
+            count_stmt = count_stmt.where(self.model_type.trade_date >= start_date)
+        if end_date:
+            count_stmt = count_stmt.where(self.model_type.trade_date <= end_date)
+
+        total_result = await self.session.execute(count_stmt)
+        total = total_result.scalar_one()
+
+        from tradingapi.schemas.response import PaginatedResponse
+        from tradingapi.schemas.stocks import StockDailyDataSchema
+
+        items = [StockDailyDataSchema.model_validate(o) for o in objs]
+        return PaginatedResponse[StockDailyDataSchema](
+            items=items,
+            total=total,
+            page=page,
+            page_size=page_size,
+            total_pages=(total + page_size - 1) // page_size,
         )
 
 

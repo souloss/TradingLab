@@ -3,7 +3,7 @@ from datetime import date
 from typing import Dict, List, Optional
 
 import pandas as pd
-from sqlalchemy import or_, select
+from sqlalchemy import func, or_, select
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from tradingapi.models.stock_basic_info import StockBasicInfo
@@ -174,6 +174,50 @@ class StockBasicInfoRepository(BaseRepository[StockBasicInfo]):
 
         result = await self.session.execute(query)
         return result.scalars().all()
+
+    async def list_paged(
+        self,
+        *,
+        page: int = 1,
+        page_size: int = 20,
+        keyword: Optional[str] = None,
+    ):
+        offset = (page - 1) * page_size
+
+        objs = await super().list(
+            offset=offset,
+            limit=page_size,
+            order_by="symbol",
+            desc=False,
+            keyword=keyword,
+            keyword_fields=[
+                StockBasicInfo.symbol,
+                StockBasicInfo.name,
+                StockBasicInfo.industry,
+            ],
+        )
+
+        stmt = select(func.count()).select_from(StockBasicInfo)
+        if keyword:
+            stmt = stmt.where(
+                StockBasicInfo.symbol.ilike(f"%{keyword}%")
+                | StockBasicInfo.name.ilike(f"%{keyword}%")
+                | StockBasicInfo.industry.ilike(f"%{keyword}%")
+            )
+        result = await self.session.execute(stmt)
+        total = result.scalar_one()
+
+        from tradingapi.schemas.response import PaginatedResponse
+        from tradingapi.schemas.stocks import StockBasicInfoSchema
+
+        items = [StockBasicInfoSchema.model_validate(o) for o in objs]
+        return PaginatedResponse[StockBasicInfoSchema](
+            items=items,
+            total=total,
+            page=page,
+            page_size=page_size,
+            total_pages=(total + page_size - 1) // page_size,
+        )
 
 
 def dataframe_to_stock_data(df: pd.DataFrame) -> List[StockBasicInfo]:

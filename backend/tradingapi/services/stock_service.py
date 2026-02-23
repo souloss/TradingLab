@@ -53,6 +53,21 @@ class StocksService(BaseService[StockBasicInfo, StockBasicInfoRepository]):
             logger.error(f"StocksService: Unexpected error listing stocks: {e}")
             raise
 
+    async def list_paged(
+        self, page: int = 1, page_size: int = 20, keyword: Optional[str] = None
+    ):
+        try:
+            objs = await self.repository.list_paged(
+                page=page, page_size=page_size, keyword=keyword
+            )
+            return objs
+        except SQLAlchemyError as e:
+            logger.error(f"StocksService: Database error listing paged stocks: {e}")
+            raise BusinessException(f"获取股票分页数据失败: {str(e)}")
+        except Exception as e:
+            logger.error(f"StocksService: Unexpected error listing paged stocks: {e}")
+            raise
+
     async def filter_stock(
         self, filter: StockBasicInfoFilter
     ) -> List[StockBasicInfoSchema]:

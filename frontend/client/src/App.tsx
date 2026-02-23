@@ -12,6 +12,7 @@ const IndividualBacktest = lazy(() => import("@/pages/IndividualBacktest"));
 const SelectionBacktest = lazy(() => import("@/pages/SelectionBacktest"));
 const ResultsPage = lazy(() => import("@/pages/ResultsPage"));
 const BacktestList = lazy(() => import("@/pages/BacktestList"));
+const SyncDataPage = lazy(() => import("@/pages/SyncDataPage"));
 const NotFound = lazy(() => import("@/pages/not-found"));
 import { useGlobalErrorHandler } from "./hooks/useGlobalErrorHandler";
 
@@ -27,6 +28,7 @@ function Router() {
           <Route path="/selection" component={SelectionBacktest} />
           <Route path="/results/:id" component={ResultsPage} />
           <Route path="/backtests" component={BacktestList} />
+          <Route path="/sync-data" component={SyncDataPage} />
           <Route component={NotFound} />
           </Switch>
         </main>
